@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark, please cite our ISA Transactions paper below."
+title: "Asynchronous Physics-Aware Adaptation for Ultra-Fast Koopman MPC on Agile Quadrotors"
+type: software
+authors:
+  - family-names: "Asy"
+    given-names: "Karim M."
+    email: "Karim.asy@sh-eng.menofia.edu.eg"
+    affiliation: "Faculty of Engineering, Menoufia University, Egypt"
+  - family-names: "El-Hussieny"
+    given-names: "Haitham"
+    email: "Haitham.elhussieny@ejust.edu.eg"
+    affiliation: "Egypt-Japan University of Science and Technology (E-JUST), Egypt"
+doi: "10.1016/j.isatra.2026.11.023"
+url: "https://www.sciencedirect.com/science/article/pii/S001905782600594X"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Asynchronous physics-aware adaptation for ultra-fast Koopman MPC on agile quadrotors"
+  authors:
+    - family-names: "Asy"
+      given-names: "K. M."
+    - family-names: "El-Hussieny"
+      given-names: "Haitham"
+  journal: "ISA Transactions"
+  publisher:
+    name: "Elsevier"
+  year: 2026
+  month: 11
+  doi: "10.1016/j.isatra.2026.11.023"
+  url: "https://www.sciencedirect.com/science/article/pii/S001905782600594X"
