@@ -84,7 +84,10 @@ class AdaptiveKoopmanOSQPMPC:
         nx, nu, N = self.nx, self.nu, self.N
         self.l[:nx] = -z_current
         self.u[:nx] = -z_current
-        self.q[: (N + 1) * nx] = np.tile(-self.Q @ z_ref, N + 1)
+        if z_ref.ndim == 2:
+            self.q[: (N + 1) * nx] = -(z_ref @ self.Q).ravel()
+        else:
+            self.q[: (N + 1) * nx] = np.tile(-self.Q @ z_ref, N + 1)
 
         self.solver.update(q=self.q, l=self.l, u=self.u)
         t0 = time.perf_counter()

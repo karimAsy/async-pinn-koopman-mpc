@@ -50,8 +50,10 @@ def verify_embedded_memory_footprint():
     print(f"A Matrix {A.shape} ({A.dtype}): {A.size} elements ({A.nbytes} bytes)")
     print(f"B Matrix {B.shape} ({B.dtype}): {B.size} elements ({B.nbytes} bytes)")
     print(f"C Matrix {C.shape} ({C.dtype}): {C.size} elements ({C.nbytes} bytes)")
-    print(f"Total Parameters : {total_elements}")
-    print(f"Total SRAM Usage : {total_kb:.2f} KB ({(total_kb / stm32_sram_kb) * 100:.2f}% of STM32F4 256 KB SRAM)")
+    linear_12x12_params = A.size + B.size + (12 * 12)
+    linear_12x12_kb = (linear_12x12_params * 8) / 1024.0
+    print(f"Saved NPZ Params : {total_elements} ({total_kb:.2f} KB | {(total_kb / stm32_sram_kb) * 100:.2f}% STM32F4 SRAM, incl. 12x64 decoder layer)")
+    print(f"12x12 Linear Ops : {linear_12x12_params} ({linear_12x12_kb:.2f} KB | {(linear_12x12_kb / stm32_sram_kb) * 100:.2f}% STM32F4 SRAM)")
 
     eigvals = np.linalg.eigvals(A)
     print(f"Spectral Radius  : rho(A) = {np.max(np.abs(eigvals)):.5f}")

@@ -31,7 +31,7 @@ DROP_TIME = 7.5
 MOTOR_TAU = 0.05              # 50 ms first-order actuator lag
 
 
-def build_3d_osqp_controller(m_init: float, dt: float, horizon: int = 10) -> AdaptiveKoopmanOSQPMPC:
+def build_3d_osqp_controller(m_init: float, dt: float, horizon: int = 15) -> AdaptiveKoopmanOSQPMPC:
     # 6D translational state [x, y, z, vx, vy, vz], 3D thrust force delta [fx, fy, dfz]
     A = np.eye(6, dtype=np.float64)
     A[0, 3] = A[1, 4] = A[2, 5] = dt
@@ -39,10 +39,10 @@ def build_3d_osqp_controller(m_init: float, dt: float, horizon: int = 10) -> Ada
     B_nom[0, 0] = B_nom[1, 1] = B_nom[2, 2] = 0.5 * dt**2 / m_init
     B_nom[3, 0] = B_nom[4, 1] = B_nom[5, 2] = dt / m_init
 
-    Q = np.diag([25.0, 25.0, 30.0, 4.0, 4.0, 5.0])
-    R = np.diag([0.05, 0.05, 0.05])
-    u_min = np.array([-15.0, -15.0, -m_init * G])
-    u_max = np.array([15.0, 15.0, 40.0 - m_init * G])
+    Q = np.diag([40.0, 40.0, 45.0, 8.0, 8.0, 8.0])
+    R = np.diag([0.02, 0.02, 0.02])
+    u_min = np.array([-20.0, -20.0, -m_init * G])
+    u_max = np.array([20.0, 20.0, 40.0 - m_init * G])
     return AdaptiveKoopmanOSQPMPC(A, B_nom, Q, R, u_min, u_max, horizon=horizon)
 
 
@@ -67,13 +67,13 @@ def simulate_scenario(ref_xyz: np.ndarray, adaptive: bool = True):
         m_true = M_EMPTY if t >= DROP_TIME else M_INIT
 
         state = np.concatenate([pos, vel])
-        ref_state = np.concatenate([ref_xyz[k], np.zeros(3)])
-        u_opt, solve_ms = mpc.solve(state, ref_state)
+        idx = np.clip(np.arange(k, k + H + 1), 0, steps - 1)
+        u_opt, solve_ms = mpc.solve(state, ref_full[idx])
 
         m_ctrl = pinn.estimated_mass if adaptive else M_INIT
         cmd_force = np.array([
-            np.clip(u_opt[0], -15.0, 15.0),
-            np.clip(u_opt[1], -15.0, 15.0),
+            np.clip(u_opt[0], -20.0, 20.0),
+            np.clip(u_opt[1], -20.0, 20.0),
             np.clip(m_ctrl * G + u_opt[2], 0.0, 40.0),
         ])
 
