@@ -29,9 +29,10 @@ DT = 0.02                     # 50 Hz MPC loop
 T_TOTAL = 15.0
 DROP_TIME = 7.5
 MOTOR_TAU = 0.05              # 50 ms first-order actuator lag
+HORIZON = 15
 
 
-def build_3d_osqp_controller(m_init: float, dt: float, horizon: int = 15) -> AdaptiveKoopmanOSQPMPC:
+def build_3d_osqp_controller(m_init: float, dt: float, horizon: int = HORIZON) -> AdaptiveKoopmanOSQPMPC:
     # 6D translational state [x, y, z, vx, vy, vz], 3D thrust force delta [fx, fy, dfz]
     A = np.eye(6, dtype=np.float64)
     A[0, 3] = A[1, 4] = A[2, 5] = dt
@@ -48,11 +49,14 @@ def build_3d_osqp_controller(m_init: float, dt: float, horizon: int = 15) -> Ada
 
 def simulate_scenario(ref_xyz: np.ndarray, adaptive: bool = True):
     steps = ref_xyz.shape[0]
-    mpc = build_3d_osqp_controller(M_INIT, DT, horizon=10)
+    ref_vel = np.gradient(ref_xyz, DT, axis=0)
+    ref_full = np.hstack([ref_xyz, ref_vel])
+
+    mpc = build_3d_osqp_controller(M_INIT, DT, horizon=HORIZON)
     pinn = OnlinePhysicsPINN(base_mass=M_INIT, initial_delta_m=0.0, lr=0.25)
 
     pos = ref_xyz[0].copy()
-    vel = np.zeros(3, dtype=np.float64)
+    vel = ref_vel[0].copy()
     actual_force = np.array([0.0, 0.0, M_INIT * G], dtype=np.float64)
 
     pos_log = np.zeros((steps, 3))
@@ -67,7 +71,7 @@ def simulate_scenario(ref_xyz: np.ndarray, adaptive: bool = True):
         m_true = M_EMPTY if t >= DROP_TIME else M_INIT
 
         state = np.concatenate([pos, vel])
-        idx = np.clip(np.arange(k, k + H + 1), 0, steps - 1)
+        idx = np.clip(np.arange(k, k + HORIZON + 1), 0, steps - 1)
         u_opt, solve_ms = mpc.solve(state, ref_full[idx])
 
         m_ctrl = pinn.estimated_mass if adaptive else M_INIT
