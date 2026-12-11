@@ -1,0 +1,23 @@
+Parameter,Value,Unit,Description
+m_nominal,1.6,kg,Total flight mass of the real Pelican
+g,9.81,m/s^2,Gravity
+max_thrust,32.0,N,Estimated maximum total thrust
+arm_length,0.2,m,Distance from CoM to rotor axis
+Ixx,0.002,kg.m2,From white-box identification
+Iyy,0.002,kg.m2,From white-box identification
+Izz,0.001,kg.m2,From white-box identification
+k_tau,0.0099,-,Rotational drag coefficient
+k_t,3e-06,-,Translational drag coefficient
+b1,0.0014,-,Motor constant b1
+k1,2.35e-14,-,Motor constant k1
+b2,0.062,-,Motor constant b2
+k2,7.63e-06,-,Motor constant k2
+b3,0.0016,-,Motor constant b3
+k3,4.67e-06,-,Motor constant k3
+b4,0.000228,-,Motor constant b4
+k4,4.69e-06,-,Motor constant k4
+ctrl_freq,100.0,Hz,Control loop frequency
+tau_motor,0.02,s,Motor time constant
+m_calibrated,1.5964,kg,Calibrated total mass
+thrust_a,0.0442286594152307,N/(sum U),Fitted linear thrust coeff
+thrust_b,-5.210815362951322,N,Fitted linear thrust intercept

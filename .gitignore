@@ -12,6 +12,11 @@ env/
 *.csv
 *.pt
 *.pth
+results/
+# Whitelist public pre-trained inference artifacts & figures
+!models/*.pt
+!models/*.npz
+!models/*.csv
 !assets/*.png
 !assets/*.svg
 !assets/*.gif
